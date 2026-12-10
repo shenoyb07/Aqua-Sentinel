@@ -1,0 +1,8 @@
+{
+  "name": "AquaSentinel",
+  "description": "Intelligent Water Loss and Leakage Prediction System for municipal water distribution monitoring, 3D pipeline inspection, ML leakage classification, anomaly detection, and demand forecasting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

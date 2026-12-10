@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated AquaSentinel utility operator or administrator profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["Administrator", "Water Management Officer"] },
+        "department": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "PipelineRecord": {
+      "title": "PipelineRecord",
+      "description": "Water distribution pipeline asset monitored by AquaSentinel.",
+      "type": "object",
+      "properties": {
+        "pipelineCode": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "zoneId": { "type": "string", "minLength": 2, "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "material": { "type": "string", "enum": ["Ductile Iron", "HDPE", "PVC", "Cast Iron", "Steel", "Asbestos Cement"] },
+        "lengthMeters": { "type": "number" },
+        "diameterMm": { "type": "number" },
+        "installYear": { "type": "number" },
+        "status": { "type": "string", "enum": ["Healthy", "Watch", "At Risk", "Critical"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pipelineCode", "name", "zoneId", "material", "lengthMeters", "diameterMm", "installYear", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "AlertRecord": {
+      "title": "AlertRecord",
+      "description": "Operational alert for leakage risk, anomaly detection, or projected shortage.",
+      "type": "object",
+      "properties": {
+        "alertCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "category": { "type": "string", "enum": ["Leakage", "Anomaly", "Pipeline Risk", "Shortage"] },
+        "severity": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "status": { "type": "string", "enum": ["New", "Under Investigation", "Resolved", "False Alarm"] },
+        "pipelineId": { "type": "string", "maxLength": 64 },
+        "zoneId": { "type": "string", "maxLength": 64 },
+        "summary": { "type": "string", "minLength": 3, "maxLength": 280 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["alertCode", "category", "severity", "status", "pipelineId", "zoneId", "summary", "ownerId", "createdAt", "updatedAt"]
+    },
+    "ThresholdConfig": {
+      "title": "ThresholdConfig",
+      "description": "Configurable alerting thresholds for pressure, leakage probability, and anomaly scores.",
+      "type": "object",
+      "properties": {
+        "leakHighThreshold": { "type": "number" },
+        "leakCriticalThreshold": { "type": "number" },
+        "anomalyThreshold": { "type": "number" },
+        "minPressureBar": { "type": "number" },
+        "shortageDeficitPercent": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["leakHighThreshold", "leakCriticalThreshold", "anomalyThreshold", "minPressureBar", "shortageDeficitPercent", "ownerId", "updatedAt"]
+    },
+    "AuditLogRecord": {
+      "title": "AuditLogRecord",
+      "description": "Immutable operational audit log entry for administrative and operator actions.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "target": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "detail": { "type": "string", "maxLength": 320 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "target", "detail", "actorEmail", "ownerId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and role metadata strictly scoped to owner or administrator."
+    },
+    "/pipelines/{pipelineId}": {
+      "schema": { "$ref": "#/entities/PipelineRecord" },
+      "description": "Synced water distribution pipeline asset configurations."
+    },
+    "/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/AlertRecord" },
+      "description": "Alert triage records and review statuses."
+    },
+    "/thresholds/{thresholdId}": {
+      "schema": { "$ref": "#/entities/ThresholdConfig" },
+      "description": "Alerting and model classification threshold configurations."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogRecord" },
+      "description": "Append-only operational audit trail records."
+    }
+  }
+}
